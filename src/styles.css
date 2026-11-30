@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens do projeto Ramal Fácil.
+ * Tailwind v3 + variáveis CSS para cores da marca e do layout.
+ */
+
+:root {
+  /* Cores da marca */
+  --brand-green: #3db54a;
+  --brand-blue: #006d83;
+  --page-bg: #f9f9f9;
+  --row-hover: #f0fdf0;
+  --line: #cccccc;
+
+  /* Tokens semânticos (claros) */
+  --background: #ffffff;
+  --foreground: #111827;
+  --primary: #006d83;
+  --primary-foreground: #ffffff;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}
+
+/* Base do app */
+html,
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--page-bg);
+}

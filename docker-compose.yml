@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ramal_postgres
+    ports:
+     - "5433:5432"
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ramal_facil}
+      POSTGRES_USER: ${DB_USER:-ramal}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina no .env}
+    volumes:
+      - ramal_pgdata:/var/lib/postgresql/data
+      - ./db/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ramal} -d ${DB_NAME:-ramal_facil}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ramal-facil:
+    build:
+      context: .
+      args:
+        VITE_GLPI_URL: "${VITE_GLPI_URL:-http://10.0.x.x/glpi/marketplace/formcreator/front/formdisplay.php?id=12}"
+    container_name: ramal-facil
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-ramal_facil}
+      DB_USER: ${DB_USER:-ramal}
+      DB_PASSWORD: ${DB_PASSWORD:?defina no .env}
+      JWT_SECRET: ${JWT_SECRET:?defina no .env}
+      AD_ENABLED: ${AD_ENABLED:-true}
+      LDAP_HOST: ${LDAP_HOST:-ldap://10.0.x.x}
+      AD_DOMAIN: ${AD_DOMAIN:-exemplo.local}
+      AD_BASE_DN: ${AD_BASE_DN:-DC=exemplo,DC=local}
+      AD_NETBIOS: ${AD_NETBIOS:-HBP}
+      DTI_PASSWORD: ${DTI_PASSWORD:?defina no .env}
+    ports:
+      - "8081:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ramal_pgdata:
